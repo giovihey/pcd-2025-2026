@@ -57,7 +57,7 @@
             		<configuration>
               			<transformers>
                 			<transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                  				<mainClass>pcd.lab01.hello.Main</mainClass>
+                  				<mainClass>pcd.sketch01.Sketch01</mainClass>
                 			</transformer>
               			</transformers>
             		</configuration>

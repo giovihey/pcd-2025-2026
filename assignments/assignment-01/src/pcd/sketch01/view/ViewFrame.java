@@ -20,7 +20,7 @@ public class ViewFrame extends JFrame {
     public ViewFrame(ViewModel model, int w, int h){
     	this.model = model;
     	this.sync = new RenderSynch();
-    	setTitle("Sketch 03");
+    	setTitle("Poool");
         setSize(w,h + 25);
         setResizable(false);
         panel = new VisualiserPanel(w,h);
@@ -36,13 +36,13 @@ public class ViewFrame extends JFrame {
     }
      
     public void render(){
-		long nf = sync.nextFrameToRender();
+        sync.requestRender();
         panel.repaint();
-		try {
-			sync.waitForFrameRendered(nf);
-		} catch (InterruptedException ex) {
-			ex.printStackTrace();
-		}
+        try {
+            sync.waitForFrameRendered();
+        } catch (InterruptedException ex) {
+            ex.printStackTrace();
+        }
     }
         
     public class VisualiserPanel extends JPanel {
@@ -111,7 +111,8 @@ public class ViewFrame extends JFrame {
     		g2.setColor(Color.BLACK);
     		
             // Draw small balls
-            for (var b: model.getBalls()) {
+            var balls = model.getBalls();
+            for (var b: balls) {
                 drawBallWithLabel(g2, b, 1, "");
             }
             // Draw holes
@@ -132,7 +133,7 @@ public class ViewFrame extends JFrame {
             drawBallWithLabel(g2, model.getBotBall(), 3, "B");
     		    
             g2.setStroke(new BasicStroke(1));
-            g2.drawString("Num small balls: " + model.getBalls().size(), 200, 40);
+            g2.drawString("Num small balls: " + balls.size(), 200, 40);
             g2.drawString("Frame per sec: " + model.getFramePerSec(), 200, 60);
 
             sync.notifyFrameRendered();

@@ -1,5 +1,9 @@
 package pcd.sketch01.util;
 
+/**
+ * Cyclic barrier: nParticipants threads call hitAndWaitAll() and are all
+ * released when the last one arrives. It can be reused for many rounds.
+ */
 public class BarrierSynch {
     private final int nParticipants;
     private int nArrived;
@@ -14,18 +18,14 @@ public class BarrierSynch {
     public synchronized void hitAndWaitAll() throws InterruptedException {
         int myGeneration = generation;
         nArrived++;
-        //System.out.println("nArrived: " + nArrived);
         if  (nArrived < nParticipants) {
             while (generation == myGeneration) {
-               // System.out.println("waiting");
-            // ← wait until generation changes
                 wait();
             }
         } else {
             nArrived = 0;
             generation++;
             notifyAll();
-            //System.out.println("Notify all barrier hitAndWaitAll");
         }
     }
 }

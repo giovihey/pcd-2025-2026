@@ -6,7 +6,8 @@ public class Ball {
     private static final double RESTITUTION_FACTOR = 1;
 
     private P2d pos;
-    private V2d vel;
+    // volatile: the bot agent reads it from its own thread (written by the game loop / solver workers)
+    private volatile V2d vel;
     private final double radius;
     private final double mass;
 
@@ -20,21 +21,26 @@ public class Ball {
     }
 
     public void updateState(long dt, Board ctx){
-        double speed = vel.abs();
+        V2d v = vel;
+        double speed = v.abs();
         double dt_scaled = dt*0.001;
     	if (speed > 0.001) {
             double dec    = FRICTION_FACTOR * dt_scaled;
             double factor = Math.max(0, speed - dec) / speed;
-            vel = vel.mul(factor);
+            v = v.mul(factor);
         } else {
-            vel = new V2d(0, 0);
+            v = new V2d(0, 0);
         }
-        pos = pos.sum(vel.mul(dt_scaled));
+        vel = v;
+        pos = pos.sum(v.mul(dt_scaled));
      	applyBoundaryConstraints(ctx);
     }
 
-    public void kick(V2d vel) {
-    	this.vel = vel;
+    /**
+     * Adds an impulse to the velocity (called by the game loop only).
+     */
+    public void applyImpulse(V2d impulse) {
+        vel = vel.sum(impulse);
     }
 
     /**
@@ -51,7 +57,8 @@ public class Ball {
         } else if (pos.x() - radius < bounds.x0()){
             pos = new P2d(bounds.x0() + radius, pos.y());
             vel = vel.getSwappedX();
-        } else if (pos.y() + radius > bounds.y1()){
+        }
+        if (pos.y() + radius > bounds.y1()){
             pos = new P2d(pos.x(), bounds.y1() - radius);
             vel = vel.getSwappedY();
         } else if (pos.y() - radius < bounds.y0()){
